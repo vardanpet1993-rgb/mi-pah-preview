@@ -1,0 +1,11 @@
+.blogPage{max-width:52rem;margin-inline:auto;padding:clamp(1rem,4vw,2rem)}
+.blogPage h1{font-size:clamp(1.7rem,4vw,2.75rem);line-height:1.2;color:var(--shop-brand)}
+.blogPage h2{line-height:1.3}
+.blogPage p{overflow-wrap:anywhere}
+.blogGrid{display:grid;gap:1rem}
+.blogCard{overflow:hidden;border:1px solid var(--shop-border);border-radius:20px;background:white}
+.blogCard div{padding:1.25rem}
+.blogCard img,.blogHero{display:block;width:100%;height:auto}
+.blogHero{border-radius:20px;margin-block:1.25rem;aspect-ratio:2/1;object-fit:cover}
+.blogPage section{margin-block:1.5rem}
+.blogPage .primary{background:var(--shop-clay)}

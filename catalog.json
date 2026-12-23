@@ -1,0 +1,925 @@
+[
+  {
+    "id": 0,
+    "icon": "☕",
+    "price_amd": 4500,
+    "category_id": 0,
+    "recipient": 0,
+    "names": [
+      "Ամանորյա բաժակ",
+      "Christmas mug",
+      "Новогодняя кружка"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 1,
+    "icon": "🧦",
+    "price_amd": 3500,
+    "category_id": 0,
+    "recipient": 1,
+    "names": [
+      "Տոնական գուլպաներ",
+      "Festive socks",
+      "Праздничные носки"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 2,
+    "icon": "🕯️",
+    "price_amd": 5500,
+    "category_id": 0,
+    "recipient": 2,
+    "names": [
+      "Դարչինի բույրով մոմ",
+      "Cinnamon candle",
+      "Свеча с корицей"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 3,
+    "icon": "🍫",
+    "price_amd": 6500,
+    "category_id": 0,
+    "recipient": 0,
+    "names": [
+      "Շոկոլադի հավաքածու",
+      "Chocolate set",
+      "Набор шоколада"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 4,
+    "icon": "🎄",
+    "price_amd": 4000,
+    "category_id": 0,
+    "recipient": 1,
+    "names": [
+      "Տոնածառի խաղալիքներ",
+      "Tree ornaments",
+      "Ёлочные игрушки"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 5,
+    "icon": "📓",
+    "price_amd": 5000,
+    "category_id": 0,
+    "recipient": 2,
+    "names": [
+      "Նոթատետր",
+      "Notebook",
+      "Блокнот"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 6,
+    "icon": "🧤",
+    "price_amd": 7000,
+    "category_id": 0,
+    "recipient": 0,
+    "names": [
+      "Տաք ձեռնոցներ",
+      "Warm gloves",
+      "Тёплые перчатки"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 7,
+    "icon": "🧩",
+    "price_amd": 8000,
+    "category_id": 0,
+    "recipient": 1,
+    "names": [
+      "Փազլ",
+      "Puzzle",
+      "Пазл"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 8,
+    "icon": "🍵",
+    "price_amd": 9000,
+    "category_id": 0,
+    "recipient": 2,
+    "names": [
+      "Թեյի հավաքածու",
+      "Tea set",
+      "Чайный набор"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 9,
+    "icon": "🎁",
+    "price_amd": 12000,
+    "category_id": 0,
+    "recipient": 0,
+    "names": [
+      "Գաղտնի նվեր-տուփ",
+      "Mystery gift box",
+      "Секретная подарочная коробка"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 10,
+    "icon": "🎂",
+    "price_amd": 12000,
+    "category_id": 1,
+    "recipient": 1,
+    "names": [
+      "Ծննդյան տորթ",
+      "Birthday cake",
+      "Торт на день рождения"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 11,
+    "icon": "🎈",
+    "price_amd": 18000,
+    "category_id": 1,
+    "recipient": 2,
+    "names": [
+      "Փուչիկների ձևավորում",
+      "Balloon decoration",
+      "Оформление шарами"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 12,
+    "icon": "📷",
+    "price_amd": 30000,
+    "category_id": 1,
+    "recipient": 0,
+    "names": [
+      "Ֆոտոսեսիա",
+      "Photo session",
+      "Фотосессия"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 13,
+    "icon": "🎧",
+    "price_amd": 25000,
+    "category_id": 1,
+    "recipient": 1,
+    "names": [
+      "Ականջակալներ",
+      "Headphones",
+      "Наушники"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 14,
+    "icon": "📚",
+    "price_amd": 8000,
+    "category_id": 1,
+    "recipient": 2,
+    "names": [
+      "Գրքերի հավաքածու",
+      "Book set",
+      "Набор книг"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 15,
+    "icon": "🎨",
+    "price_amd": 15000,
+    "category_id": 1,
+    "recipient": 0,
+    "names": [
+      "Նկարչության դաս",
+      "Painting class",
+      "Урок живописи"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 16,
+    "icon": "🪴",
+    "price_amd": 9000,
+    "category_id": 1,
+    "recipient": 1,
+    "names": [
+      "Սենյակային բույս",
+      "Houseplant",
+      "Комнатное растение"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 17,
+    "icon": "🧁",
+    "price_amd": 7000,
+    "category_id": 1,
+    "recipient": 2,
+    "names": [
+      "Քաղցրավենիքի տուփ",
+      "Dessert box",
+      "Коробка десертов"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 18,
+    "icon": "🎟️",
+    "price_amd": 20000,
+    "category_id": 1,
+    "recipient": 0,
+    "names": [
+      "Համերգի տոմսեր",
+      "Concert tickets",
+      "Билеты на концерт"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 19,
+    "icon": "🎁",
+    "price_amd": 16000,
+    "category_id": 1,
+    "recipient": 1,
+    "names": [
+      "Անհատական նվեր-տուփ",
+      "Personal gift box",
+      "Именная коробка"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 20,
+    "icon": "🥂",
+    "price_amd": 22000,
+    "category_id": 2,
+    "recipient": 2,
+    "names": [
+      "Բյուրեղյա բաժակներ",
+      "Crystal glasses",
+      "Хрустальные бокалы"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 21,
+    "icon": "🖼️",
+    "price_amd": 18000,
+    "category_id": 2,
+    "recipient": 0,
+    "names": [
+      "Անհատական դիմանկար",
+      "Custom portrait",
+      "Портрет на заказ"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 22,
+    "icon": "🏺",
+    "price_amd": 15000,
+    "category_id": 2,
+    "recipient": 1,
+    "names": [
+      "Կերամիկական սպասք",
+      "Ceramic tableware",
+      "Керамическая посуда"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 23,
+    "icon": "🛏️",
+    "price_amd": 35000,
+    "category_id": 2,
+    "recipient": 2,
+    "names": [
+      "Անկողնային հավաքածու",
+      "Bedding set",
+      "Комплект белья"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 24,
+    "icon": "📔",
+    "price_amd": 12000,
+    "category_id": 2,
+    "recipient": 0,
+    "names": [
+      "Հարսանեկան ալբոմ",
+      "Wedding album",
+      "Свадебный альбом"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 25,
+    "icon": "🍽️",
+    "price_amd": 40000,
+    "category_id": 2,
+    "recipient": 1,
+    "names": [
+      "Ընթրիք երկուսի համար",
+      "Dinner for two",
+      "Ужин на двоих"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 26,
+    "icon": "🧳",
+    "price_amd": 65000,
+    "category_id": 2,
+    "recipient": 2,
+    "names": [
+      "Հանգստյան ուղևորություն",
+      "Weekend getaway",
+      "Поездка на выходные"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 27,
+    "icon": "💐",
+    "price_amd": 25000,
+    "category_id": 2,
+    "recipient": 0,
+    "names": [
+      "Հարսանեկան ծաղկեփունջ",
+      "Wedding bouquet",
+      "Свадебный букет"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 28,
+    "icon": "🕰️",
+    "price_amd": 19000,
+    "category_id": 2,
+    "recipient": 1,
+    "names": [
+      "Անվանական ժամացույց",
+      "Personalized clock",
+      "Именные часы"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 29,
+    "icon": "🏠",
+    "price_amd": 28000,
+    "category_id": 2,
+    "recipient": 2,
+    "names": [
+      "Տան դեկորի հավաքածու",
+      "Home decor set",
+      "Набор декора"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 30,
+    "icon": "🌹",
+    "price_amd": 15000,
+    "category_id": 3,
+    "recipient": 0,
+    "names": [
+      "Վարդերի փունջ",
+      "Rose bouquet",
+      "Букет роз"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 31,
+    "icon": "💌",
+    "price_amd": 5000,
+    "category_id": 3,
+    "recipient": 1,
+    "names": [
+      "Սիրո նամակների տուփ",
+      "Love letter box",
+      "Коробка любовных писем"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 32,
+    "icon": "🕯️",
+    "price_amd": 25000,
+    "category_id": 3,
+    "recipient": 2,
+    "names": [
+      "Ռոմանտիկ երեկո",
+      "Romantic evening",
+      "Романтический вечер"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 33,
+    "icon": "💍",
+    "price_amd": 35000,
+    "category_id": 3,
+    "recipient": 0,
+    "names": [
+      "Զարդ",
+      "Jewelry",
+      "Украшение"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 34,
+    "icon": "🧸",
+    "price_amd": 9000,
+    "category_id": 3,
+    "recipient": 1,
+    "names": [
+      "Փափուկ արջուկ",
+      "Teddy bear",
+      "Плюшевый мишка"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 35,
+    "icon": "🍓",
+    "price_amd": 11000,
+    "category_id": 3,
+    "recipient": 2,
+    "names": [
+      "Շոկոլադապատ ելակ",
+      "Chocolate strawberries",
+      "Клубника в шоколаде"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 36,
+    "icon": "📸",
+    "price_amd": 28000,
+    "category_id": 3,
+    "recipient": 0,
+    "names": [
+      "Զույգի ֆոտոսեսիա",
+      "Couple photo shoot",
+      "Парная фотосессия"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 37,
+    "icon": "🎶",
+    "price_amd": 18000,
+    "category_id": 3,
+    "recipient": 1,
+    "names": [
+      "Անհատական երգ",
+      "Personal song",
+      "Персональная песня"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 38,
+    "icon": "🧺",
+    "price_amd": 22000,
+    "category_id": 3,
+    "recipient": 2,
+    "names": [
+      "Ռոմանտիկ պիկնիկ",
+      "Romantic picnic",
+      "Романтический пикник"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 39,
+    "icon": "🧣",
+    "price_amd": 14000,
+    "category_id": 3,
+    "recipient": 0,
+    "names": [
+      "Նուրբ շարֆ",
+      "Elegant scarf",
+      "Элегантный шарф"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 40,
+    "icon": "🍯",
+    "price_amd": 7500,
+    "category_id": 4,
+    "recipient": 1,
+    "names": [
+      "Մեղրի հավաքածու",
+      "Honey set",
+      "Набор мёда"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 41,
+    "icon": "💐",
+    "price_amd": 12000,
+    "category_id": 4,
+    "recipient": 2,
+    "names": [
+      "Շնորհակալության ծաղիկներ",
+      "Thank-you flowers",
+      "Цветы в знак благодарности"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 42,
+    "icon": "🍪",
+    "price_amd": 6500,
+    "category_id": 4,
+    "recipient": 0,
+    "names": [
+      "Թխվածքաբլիթների տուփ",
+      "Cookie box",
+      "Коробка печенья"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 43,
+    "icon": "☕",
+    "price_amd": 11000,
+    "category_id": 4,
+    "recipient": 1,
+    "names": [
+      "Սուրճի հավաքածու",
+      "Coffee set",
+      "Кофейный набор"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 44,
+    "icon": "🪴",
+    "price_amd": 8000,
+    "category_id": 4,
+    "recipient": 2,
+    "names": [
+      "Փոքրիկ բույս",
+      "Mini plant",
+      "Мини-растение"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 45,
+    "icon": "🖊️",
+    "price_amd": 9000,
+    "category_id": 4,
+    "recipient": 0,
+    "names": [
+      "Անվանական գրիչ",
+      "Personalized pen",
+      "Именная ручка"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 46,
+    "icon": "🧴",
+    "price_amd": 16000,
+    "category_id": 4,
+    "recipient": 1,
+    "names": [
+      "Խնամքի հավաքածու",
+      "Care set",
+      "Набор ухода"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 47,
+    "icon": "🖼️",
+    "price_amd": 10000,
+    "category_id": 4,
+    "recipient": 2,
+    "names": [
+      "Հուշանվեր",
+      "Keepsake",
+      "Памятный сувенир"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 48,
+    "icon": "🫖",
+    "price_amd": 13000,
+    "category_id": 4,
+    "recipient": 0,
+    "names": [
+      "Թեյնիկ և թեյ",
+      "Teapot and tea",
+      "Чайник и чай"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 49,
+    "icon": "🎁",
+    "price_amd": 20000,
+    "category_id": 4,
+    "recipient": 1,
+    "names": [
+      "Շնորհակալության զամբյուղ",
+      "Thank-you basket",
+      "Корзина благодарности"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 50,
+    "icon": "💼",
+    "price_amd": 28000,
+    "category_id": 5,
+    "recipient": 2,
+    "names": [
+      "Գործնական պայուսակ",
+      "Business bag",
+      "Деловая сумка"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 51,
+    "icon": "📓",
+    "price_amd": 12000,
+    "category_id": 5,
+    "recipient": 0,
+    "names": [
+      "Պլանավորիչ",
+      "Planner",
+      "Ежедневник"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 52,
+    "icon": "🖊️",
+    "price_amd": 18000,
+    "category_id": 5,
+    "recipient": 1,
+    "names": [
+      "Պրեմիում գրիչ",
+      "Premium pen",
+      "Премиальная ручка"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 53,
+    "icon": "🔋",
+    "price_amd": 16000,
+    "category_id": 5,
+    "recipient": 2,
+    "names": [
+      "Դյուրակիր լիցքավորիչ",
+      "Power bank",
+      "Пауэрбанк"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 54,
+    "icon": "☕",
+    "price_amd": 19000,
+    "category_id": 5,
+    "recipient": 0,
+    "names": [
+      "Սուրճի գործնական հավաքածու",
+      "Office coffee set",
+      "Офисный кофейный набор"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 55,
+    "icon": "🗂️",
+    "price_amd": 14000,
+    "category_id": 5,
+    "recipient": 1,
+    "names": [
+      "Փաստաթղթերի թղթապանակ",
+      "Document folder",
+      "Папка для документов"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 56,
+    "icon": "🧳",
+    "price_amd": 22000,
+    "category_id": 5,
+    "recipient": 2,
+    "names": [
+      "Ճամփորդական հավաքածու",
+      "Travel kit",
+      "Дорожный набор"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 57,
+    "icon": "🕰️",
+    "price_amd": 25000,
+    "category_id": 5,
+    "recipient": 0,
+    "names": [
+      "Սեղանի ժամացույց",
+      "Desk clock",
+      "Настольные часы"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 58,
+    "icon": "🎁",
+    "price_amd": 30000,
+    "category_id": 5,
+    "recipient": 1,
+    "names": [
+      "Կորպորատիվ նվեր-տուփ",
+      "Corporate gift box",
+      "Корпоративная коробка"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 59,
+    "icon": "🏺",
+    "price_amd": 17000,
+    "category_id": 5,
+    "recipient": 2,
+    "names": [
+      "Հայկական հուշանվեր",
+      "Armenian souvenir",
+      "Армянский сувенир"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 60,
+    "icon": "🧺",
+    "price_amd": 15000,
+    "category_id": 6,
+    "recipient": 0,
+    "names": [
+      "Պիկնիկի զամբյուղ",
+      "Picnic basket",
+      "Корзина для пикника"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 61,
+    "icon": "🎮",
+    "price_amd": 20000,
+    "category_id": 6,
+    "recipient": 1,
+    "names": [
+      "Սեղանի խաղ",
+      "Board game",
+      "Настольная игра"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 62,
+    "icon": "🧁",
+    "price_amd": 8000,
+    "category_id": 6,
+    "recipient": 2,
+    "names": [
+      "Անակնկալ աղանդեր",
+      "Surprise dessert",
+      "Десерт-сюрприз"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 63,
+    "icon": "🎨",
+    "price_amd": 14000,
+    "category_id": 6,
+    "recipient": 0,
+    "names": [
+      "Կավագործության դաս",
+      "Pottery class",
+      "Урок гончарства"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 64,
+    "icon": "📷",
+    "price_amd": 30000,
+    "category_id": 6,
+    "recipient": 1,
+    "names": [
+      "Ընտանեկան ֆոտոսեսիա",
+      "Family photo session",
+      "Семейная фотосессия"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 65,
+    "icon": "🌿",
+    "price_amd": 18000,
+    "category_id": 6,
+    "recipient": 2,
+    "names": [
+      "Հանգստի հավաքածու",
+      "Relaxation set",
+      "Набор для отдыха"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 66,
+    "icon": "🎟️",
+    "price_amd": 12000,
+    "category_id": 6,
+    "recipient": 0,
+    "names": [
+      "Թատրոնի տոմսեր",
+      "Theatre tickets",
+      "Билеты в театр"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 67,
+    "icon": "🍇",
+    "price_amd": 11000,
+    "category_id": 6,
+    "recipient": 1,
+    "names": [
+      "Հայկական համերի տուփ",
+      "Armenian treats box",
+      "Коробка армянских угощений"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 68,
+    "icon": "🧩",
+    "price_amd": 9000,
+    "category_id": 6,
+    "recipient": 2,
+    "names": [
+      "Ընտանեկան փազլ",
+      "Family puzzle",
+      "Семейный пазл"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 69,
+    "icon": "🎁",
+    "price_amd": 25000,
+    "category_id": 6,
+    "recipient": 0,
+    "names": [
+      "Անակնկալ ըստ ցանկության",
+      "Custom surprise",
+      "Сюрприз на заказ"
+    ],
+    "image_url": null
+  },
+  {
+    "id": 70,
+    "icon": "🎁",
+    "price_amd": 5200,
+    "category_id": 2,
+    "recipient": 0,
+    "names": [
+      "Փորձնական նվեր PR-12 — խմբագրված",
+      "Test gift PR-12 — edited",
+      "Тестовый подарок PR-12 — изменён"
+    ],
+    "image_url": null
+  }
+]

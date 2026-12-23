@@ -1,0 +1,53 @@
+<!doctype html><html lang="hy"><head><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Մի պահ</title><link rel="stylesheet" href="style.css"><script defer src="demo.js"></script><script defer src="app.js"></script><script defer src="account.js"></script><script defer src="gift-bundles.js"></script></head><body><div role="status" style="background:#fff0bd;color:#33230d;padding:10px 16px;text-align:center;font:600 14px system-ui">ՓՈՐՁՆԱԿԱՆ ԿԱՅՔ · DEMO ONLY · Только тест. Օգտագործեք միայն հորինված տվյալներ։ No real orders or accounts.</div><header><a href="#home" class="brand"><img src="assets/mi-pah-mark.png" alt=""><strong id="brand"></strong></a><span id="tagline"></span><nav><a id="blogLink" href="/mi-pah-preview/blog/">Բլոգ</a><button id="favorites"></button><button type="button" id="accountButton"></button><button type="button" id="cartButton"></button><select id="language" aria-label="Language"><option value="hy">Հայ</option><option value="en">EN</option><option value="ru">RU</option></select></nav></header><main id="home"><section class="hero"><div><h1 id="slogan"></h1><p id="intro"></p><a class="primary" href="#catalog" id="explore"></a></div><picture><source media="(min-width: 1000px)" srcset="assets/hero-wide.jpg"><img id="heroLogo" src="assets/hero.jpg" alt=""></picture></section><section class="occasions"><h2 id="occasionTitle"></h2><div id="occasionTiles"></div></section><nav id="stickyOccasions" class="sticky-occasions" hidden></nav><section id="catalog"><h2 id="heading"></h2><button id="openGiftBundle" class="primary" type="button">Կազմել նվերների փաթեթ</button><div class="filters"><input id="search"><select id="occasion"></select><select id="recipient"></select><select id="budget"></select><button id="reset"></button></div><div id="cards" class="cards"></div></section><section class="event"><h2 id="eventTitle"></h2><p id="eventText"></p><button class="primary" id="eventButton"></button></section></main><footer id="footer"></footer><dialog id="detail"><button class="close" aria-label="Close">×</button><div id="detailBody"></div></dialog><dialog id="order"><button class="close" aria-label="Close">×</button><form id="orderForm"><h2 id="orderTitle"></h2><p id="orderItem"></p><label id="nameLabel" for="customer"></label><input id="customer" required maxlength="100"><label id="phoneLabel" for="phone"></label><input id="phone" type="tel" required pattern="[+0-9 ()\-]{7,20}" maxlength="20"><label id="noteLabel" for="note"></label><textarea id="note" maxlength="500"></textarea><button class="primary" id="submit"></button><p id="notice"></p></form></dialog><dialog id="accountDialog" aria-labelledby="accountTitle">
+  <button class="close" type="button" aria-label="Close">×</button>
+  <h2 id="accountTitle"></h2>
+  <form id="accountForm">
+    <div id="accountEmailRow"><label id="accountEmailLabel" for="accountEmail"></label>
+      <input id="accountEmail" type="email" autocomplete="username" required></div>
+    <label id="accountPasswordLabel" for="accountPassword"></label>
+    <input id="accountPassword" type="password" autocomplete="current-password" minlength="8" required>
+    <button id="signIn" class="primary" type="submit"></button>
+    <button id="signUp" type="submit"></button>
+    <button id="resetPassword" type="submit" formnovalidate></button>
+    <button id="savePassword" class="primary" type="submit" hidden></button>
+  </form>
+  <section id="accountProfile" hidden>
+    <p id="accountIdentity"></p><button id="signOut" type="button"></button>
+    <h3 id="ordersTitle"></h3><ul id="accountOrders"></ul>
+  </section>
+  <p id="accountNotice" role="status"></p>
+</dialog>
+<dialog id="cartDialog" aria-labelledby="cartTitle">
+  <button class="close" type="button" aria-label="Close">×</button>
+  <h2 id="cartTitle"></h2><ul id="cartItems"></ul><p id="cartTotal"></p>
+  <p id="cartNotice" role="status"></p>
+  <form id="cartForm" hidden>
+    <label id="cartNameLabel" for="cartName"></label>
+    <input id="cartName" autocomplete="name" required maxlength="100">
+    <label id="cartPhoneLabel" for="cartPhone"></label>
+    <input id="cartPhone" type="tel" autocomplete="tel" required maxlength="20">
+    <label id="cartNoteLabel" for="cartNote"></label>
+    <textarea id="cartNote" maxlength="500"></textarea>
+    <button id="checkoutCart" class="primary" type="submit"></button>
+  </form>
+</dialog>
+<dialog id="giftBundle" aria-labelledby="bundleTitle">
+  <form id="bundleForm">
+    <button type="button" id="closeGiftBundle" class="close" aria-label="Close">×</button>
+    <h2 id="bundleTitle"></h2>
+    <label id="bundleSearchLabel" for="bundleSearch"></label>
+    <input id="bundleSearch" type="search">
+    <fieldset id="bundleGiftList"><legend id="bundleGiftsLegend"></legend><div id="bundleChoices"></div></fieldset>
+    <label id="bundleNameLabel" for="bundleName"></label>
+    <input id="bundleName" required maxlength="100" autocomplete="name">
+    <label id="bundlePhoneLabel" for="bundlePhone"></label>
+    <input id="bundlePhone" required type="tel" minlength="7" maxlength="20" autocomplete="tel">
+    <div id="bundleRecipients"></div>
+    <button type="button" id="addBundleRecipient"></button>
+    <output id="bundleTotal"></output>
+    <p id="bundleNotice" role="status"></p>
+    <button type="submit" class="primary" id="submitGiftBundle"></button>
+  </form>
+</dialog>
+</body></html>
+

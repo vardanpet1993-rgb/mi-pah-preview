@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="hy">
+<head><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Հայտերի կառավարում · Մի պահ</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <script defer src="demo.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body class="adminSite"><div role="status" style="background:#fff0bd;color:#33230d;padding:10px;text-align:center">ՓՈՐՁՆԱԿԱՆ ԱԴՄԻՆ · DEMO ONLY · No real data.</div>
+  <header class="adminHeader"><a class="brand" href="/mi-pah-preview/"><img src="assets/mi-pah-mark.png" alt=""><strong>Մի պահ</strong></a>
+    <button id="adminLogout" type="button" hidden>Դուրս գալ</button></header>
+  <main class="adminPage">
+    <h1>Հայտերի կառավարում</h1>
+    <p id="adminNotice" role="status" aria-live="polite"></p>
+    <form id="adminLogin" class="adminPanel">
+      <label for="adminEmail">Էլ․ հասցե</label>
+      <input id="adminEmail" type="email" autocomplete="username" required>
+      <label for="adminPassword">Գաղտնաբառ</label>
+      <input id="adminPassword" type="password" autocomplete="current-password" required>
+      <button class="primary" type="submit">Մուտք գործել</button>
+      <p>Մոռացե՞լ ես գաղտնաբառը։ <a href="https://mi-pah.netlify.app/">Բացիր կայքի «Հաշիվ» բաժինը</a> և ընտրիր «Վերականգնել գաղտնաբառը»։</p>
+    </form>
+    <section id="adminPanel" hidden>
+      <nav class="adminSummary" aria-label="Հայտերի ամփոփում">
+        <button type="button" data-admin-summary="" aria-pressed="true"><span>Բոլոր հայտերը</span><strong id="summaryAll">—</strong></button>
+        <button type="button" data-admin-summary="pending" aria-pressed="false"><span>Սպասում են</span><strong id="summaryPending">—</strong></button>
+        <button type="button" data-admin-summary="confirmed" aria-pressed="false"><span>Հաստատված</span><strong id="summaryConfirmed">—</strong></button>
+        <button type="button" data-admin-summary="cancelled" aria-pressed="false"><span>Չեղարկված</span><strong id="summaryCancelled">—</strong></button>
+      </nav>
+      <section class="adminPanel" aria-labelledby="ordersHeading">
+      <div class="adminListHeader">
+        <h2 id="ordersHeading">Հայտեր</h2>
+        <button type="button" id="adminExport" disabled>Ներբեռնել այս էջը (CSV)</button>
+      </div>
+      <form id="adminFilters" class="adminFilters">
+        <label>Հայտի համար <input id="adminQuery" type="search" maxlength="36" placeholder="Առնվազն 4 նիշ"></label>
+        <label>Կարգավիճակ <select id="adminStatus"><option value="">Բոլորը</option><option value="pending">Սպասում է</option>
+          <option value="confirmed">Հաստատված</option><option value="cancelled">Չեղարկված</option></select></label>
+        <label>Սկսած <input id="adminFrom" type="date"></label>
+        <label>Մինչև <input id="adminUntil" type="date"></label>
+        <label>Դասավորել <select id="adminSort"><option value="newest">Նորերը սկզբում</option>
+          <option value="oldest">Հները սկզբում</option><option value="amount">Մեծ գումարից փոքր</option></select></label>
+        <div class="adminFilterActions"><button class="primary" type="submit">Կիրառել</button>
+          <button type="button" id="adminClear">Մաքրել</button><button type="button" id="adminRefresh">Թարմացնել</button></div>
+      </form>
+      <div class="adminTable"><table><thead><tr><th scope="col">Հայտ</th><th scope="col">Ամսաթիվ</th>
+        <th scope="col">Գումար</th><th scope="col">Կարգավիճակ</th><th scope="col">Մանրամասներ</th></tr></thead>
+        <tbody id="adminRows"></tbody></table></div>
+      <p id="adminEmpty" hidden>Հայտեր չկան։</p>
+      <div class="adminControls"><button type="button" id="adminPrev">Նախորդ էջը</button>
+        <span id="adminPageNumber"></span><button type="button" id="adminNext">Հաջորդ էջը</button></div>
+      </section>
+    </section>
+    <dialog id="adminDetails" aria-labelledby="adminDetailTitle">
+      <button id="adminClose" type="button" class="close" aria-label="Փակել">×</button>
+      <h2 id="adminDetailTitle">Հայտի մանրամասները</h2>
+      <p id="adminDetailNotice" role="status"></p>
+      <div id="adminDetailContent"></div>
+      <div class="adminControls"><button class="primary" id="adminConfirm" type="button" hidden>Հաստատել</button>
+        <button id="adminCancel" type="button" hidden>Չեղարկել հայտը</button></div>
+    </dialog>
+  </main>
+</body>
+</html>
