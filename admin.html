@@ -25,6 +25,7 @@
       <p>Մոռացե՞լ ես գաղտնաբառը։ <a href="https://mi-pah.netlify.app/">Բացիր կայքի «Հաշիվ» բաժինը</a> և ընտրիր «Վերականգնել գաղտնաբառը»։</p>
     </form>
     <section id="adminPanel" hidden>
+      <div class="adminControls"><button id="openAdminCatalog" type="button" class="primary">Կատալոգի կառավարում</button></div>
       <nav class="adminSummary" aria-label="Հայտերի ամփոփում">
         <button type="button" data-admin-summary="" aria-pressed="true"><span>Բոլոր հայտերը</span><strong id="summaryAll">—</strong></button>
         <button type="button" data-admin-summary="pending" aria-pressed="false"><span>Սպասում են</span><strong id="summaryPending">—</strong></button>
@@ -55,6 +56,30 @@
         <span id="adminPageNumber"></span><button type="button" id="adminNext">Հաջորդ էջը</button></div>
       </section>
     </section>
+    <dialog id="adminCatalog" aria-labelledby="adminCatalogTitle">
+      <button id="closeAdminCatalog" type="button" class="close" aria-label="Փակել">×</button>
+      <h2 id="adminCatalogTitle">Կատալոգի կառավարում</h2>
+      <p id="adminCatalogNotice" role="status"></p>
+      <form id="adminGiftForm" hidden>
+        <label for="adminGiftPick">Նվեր</label>
+        <select id="adminGiftPick"></select>
+        <label for="giftNameHy">Անունը հայերեն</label>
+        <input id="giftNameHy" required maxlength="120">
+        <label for="giftNameEn">Անունը անգլերեն</label>
+        <input id="giftNameEn" required maxlength="120">
+        <label for="giftNameRu">Անունը ռուսերեն</label>
+        <input id="giftNameRu" required maxlength="120">
+        <label for="giftPrice">Գինը դրամով</label>
+        <input id="giftPrice" type="number" min="1" max="2147483647" step="1" required>
+        <label for="giftOccasion">Առիթը</label>
+        <select id="giftOccasion" required></select>
+        <label for="giftRecipient">Ստացողի խումբը</label>
+        <select id="giftRecipient"><option value="0">Ընկեր</option><option value="1">Զուգընկեր</option><option value="2">Ընտանիք</option></select>
+        <label for="giftImage">Նկարի HTTPS հղումը</label>
+        <input id="giftImage" type="url" maxlength="2048">
+        <button id="saveAdminGift" type="submit" class="primary">Պահպանել</button>
+      </form>
+    </dialog>
     <dialog id="adminDetails" aria-labelledby="adminDetailTitle">
       <button id="adminClose" type="button" class="close" aria-label="Փակել">×</button>
       <h2 id="adminDetailTitle">Հայտի մանրամասները</h2>

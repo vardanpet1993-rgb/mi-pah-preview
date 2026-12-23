@@ -44,6 +44,10 @@ function clear() {
   byId('adminRows').replaceChildren();
   byId('adminDetailContent').replaceChildren();
   if (details.open) details.close();
+  if (catalogDialog.open) catalogDialog.close();
+  catalogGifts = [];
+  giftForm.reset();
+  giftForm.hidden = true;
   panel.hidden = true;
 }
 
@@ -302,5 +306,95 @@ async function start() {
     }
   } catch(error) { showError(error); }
 }
-void start();
+const catalogDialog = byId('adminCatalog');
+const catalogNotice = byId('adminCatalogNotice');
+const giftForm = byId('adminGiftForm');
+const giftPicker = byId('adminGiftPick');
+const giftNameFields = ['giftNameHy', 'giftNameEn', 'giftNameRu'].map(byId);
+let catalogGifts = [];
+let catalogBusy = false;
 
+function catalogOption(label, value) {
+  const option = element('option', label);
+  option.value = value;
+  return option;
+}
+
+function selectGift() {
+  const gift = giftPicker.value === '' ? undefined : catalogGifts.find(item => item.id === Number(giftPicker.value));
+  giftNameFields.forEach((field, index) => { field.value = gift?.names[index] ?? ''; });
+  byId('giftPrice').value = gift?.price_amd ?? '';
+  byId('giftOccasion').value = gift?.category_id ?? '';
+  byId('giftRecipient').value = gift?.recipient ?? 0;
+  byId('giftImage').value = gift?.image_url ?? '';
+}
+
+function renderGiftPicker(id = '') {
+  giftPicker.replaceChildren(catalogOption('Ավելացնել նոր նվեր', ''),
+    ...catalogGifts.map(gift => catalogOption(gift.names[0], gift.id)));
+  giftPicker.value = id;
+  selectGift();
+}
+
+byId('openAdminCatalog').onclick = async () => {
+  if (catalogBusy) return;
+  const epoch = sessionEpoch;
+  catalogBusy = true;
+  catalogNotice.textContent = 'Բեռնվում է…';
+  giftForm.hidden = true;
+  catalogDialog.showModal();
+  try {
+    const { gifts, occasions } = await api('?view=catalog');
+    if (epoch !== sessionEpoch || !catalogDialog.open) return;
+    catalogGifts = gifts;
+    byId('giftOccasion').replaceChildren(catalogOption('Ընտրել առիթը', ''),
+      ...occasions.map(occasion => catalogOption(occasion.names[0], occasion.id)));
+    renderGiftPicker();
+    giftForm.hidden = false;
+    catalogNotice.textContent = '';
+  } catch (error) {
+    if (error.status === 401 || error.status === 403) showError(error);
+    else catalogNotice.textContent = 'Չհաջողվեց բեռնել կատալոգը։';
+  } finally { catalogBusy = false; }
+};
+byId('closeAdminCatalog').onclick = () => catalogDialog.close();
+giftPicker.onchange = () => { catalogNotice.textContent = ''; selectGift(); };
+
+giftForm.onsubmit = async event => {
+  event.preventDefault();
+  if (catalogBusy) return;
+  const epoch = sessionEpoch;
+  const editing = giftPicker.value !== '';
+  const payload = {
+    names: giftNameFields.map(field => field.value.trim()),
+    price_amd: Number(byId('giftPrice').value),
+    category_id: Number(byId('giftOccasion').value),
+    recipient: Number(byId('giftRecipient').value),
+    image_url: byId('giftImage').value.trim()
+  };
+  if (editing) payload.id = Number(giftPicker.value);
+  catalogBusy = true;
+  giftPicker.disabled = true;
+  byId('saveAdminGift').disabled = true;
+  catalogNotice.textContent = '';
+  try {
+    const {gift} = await api('?view=catalog', {method: editing ? 'PATCH' : 'POST', body: JSON.stringify(payload)});
+    if (epoch !== sessionEpoch || !catalogDialog.open) return;
+    if (editing) catalogGifts = catalogGifts.map(item => item.id === gift.id ? gift : item);
+    else catalogGifts.push(gift);
+    labels.set(gift.id, gift.names[0]);
+    renderGiftPicker(gift.id);
+    catalogNotice.textContent = 'Նվերը պահպանվել է։';
+  } catch (error) {
+    if (error.status === 401 || error.status === 403) showError(error);
+    else catalogNotice.textContent = error.status === 400
+      ? 'Ստուգիր անվանումները, գինը, առիթը և նկարի HTTPS հղումը։'
+      : 'Չհաջողվեց պահպանել նվերը։';
+  } finally {
+    catalogBusy = false;
+    giftPicker.disabled = false;
+    byId('saveAdminGift').disabled = false;
+  }
+};
+
+void start();

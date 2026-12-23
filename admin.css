@@ -14,7 +14,10 @@
 .adminTable{overflow:auto}
 .adminTable table{width:100%;border-collapse:collapse;text-align:start;white-space:nowrap}
 .adminTable th,.adminTable td{padding:.7rem;border-bottom:1px solid var(--shop-border);text-align:start}
-#adminDetails{max-height:calc(100dvh - 2rem);overflow:auto}
+#adminDetails,#adminCatalog{max-height:calc(100dvh - 2rem);overflow:auto}
+#adminGiftForm{display:grid;gap:.5rem}
+#adminGiftForm input,#adminGiftForm select{width:100%;min-width:0}
+#adminCatalogNotice{color:var(--shop-clay)}
 #adminDetailContent{overflow-wrap:anywhere}
 #adminNotice,#adminDetailNotice{color:var(--shop-clay)}
 [hidden]{display:none!important}
