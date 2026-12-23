@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Հայտերի կառավարում · Մի պահ</title>
+  <title>Կառավարման վահանակ · Մի պահ</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="admin.css">
   <script defer src="demo.js"></script>
@@ -14,7 +14,7 @@
   <header class="adminHeader"><a class="brand" href="/mi-pah-preview/"><img src="assets/mi-pah-mark.png" alt=""><strong>Մի պահ</strong></a>
     <button id="adminLogout" type="button" hidden>Դուրս գալ</button></header>
   <main class="adminPage">
-    <h1>Հայտերի կառավարում</h1>
+    <h1 id="adminHeading">Կառավարման վահանակ</h1>
     <p id="adminNotice" role="status" aria-live="polite"></p>
     <form id="adminLogin" class="adminPanel">
       <label for="adminEmail">Էլ․ հասցե</label>
@@ -24,14 +24,25 @@
       <button class="primary" type="submit">Մուտք գործել</button>
       <p>Մոռացե՞լ ես գաղտնաբառը։ <a href="https://mi-pah.netlify.app/">Բացիր կայքի «Հաշիվ» բաժինը</a> և ընտրիր «Վերականգնել գաղտնաբառը»։</p>
     </form>
-    <section id="adminPanel" hidden>
-      <div class="adminControls"><button id="openAdminCatalog" type="button" class="primary">Կատալոգի կառավարում</button></div>
+    <section id="adminPanel" class="adminWorkspace" hidden>
+      <aside class="adminSidebar">
+        <div class="adminSidebarBrand"><img src="assets/mi-pah-mark.png" alt=""><div><strong>Մի պահ</strong><small>Կառավարման վահանակ</small></div></div>
+        <nav class="adminNav" aria-label="Կառավարման բաժիններ">
+          <button type="button" data-admin-view="orders" aria-current="page">Պատվերներ <span id="navPending">—</span></button>
+          <button type="button" data-admin-view="catalog" id="openAdminCatalog">Ապրանքներ</button>
+          <button type="button" data-admin-view="inventory" id="openAdminInventory">Առկայություն <span id="navOutOfStock">—</span></button>
+        </nav>
+        <a class="adminStoreLink" href="/mi-pah-preview/">Դիտել խանութը ↗</a>
+      </aside>
+      <div class="adminViewArea">
+      <section id="adminOrdersView" aria-label="Պատվերներ">
+      <h2 class="adminViewTitle">Պատվերներ</h2>
       <nav class="adminSummary" aria-label="Հայտերի ամփոփում">
-        <button type="button" data-admin-summary="" aria-pressed="true"><span>Բոլոր հայտերը</span><strong id="summaryAll">—</strong></button>
-        <button type="button" data-admin-summary="pending" aria-pressed="false"><span>Սպասում են</span><strong id="summaryPending">—</strong></button>
+        <button type="button" data-admin-summary="pending" aria-pressed="false"><span>Նոր հայտեր</span><strong id="summaryPending">—</strong></button>
         <button type="button" data-admin-summary="confirmed" aria-pressed="false"><span>Հաստատված</span><strong id="summaryConfirmed">—</strong></button>
-        <button type="button" data-admin-summary="cancelled" aria-pressed="false"><span>Չեղարկված</span><strong id="summaryCancelled">—</strong></button>
+        <button type="button" data-admin-summary="" aria-pressed="true"><span>Բոլոր պատվերները</span><strong id="summaryAll">—</strong></button>
       </nav>
+      <div class="adminSplit">
       <section class="adminPanel" aria-labelledby="ordersHeading">
       <div class="adminListHeader">
         <h2 id="ordersHeading">Հայտեր</h2>
@@ -39,8 +50,8 @@
       </div>
       <form id="adminFilters" class="adminFilters">
         <label>Հայտի համար <input id="adminQuery" type="search" maxlength="36" placeholder="Առնվազն 4 նիշ"></label>
-        <label>Կարգավիճակ <select id="adminStatus"><option value="">Բոլորը</option><option value="pending">Սպասում է</option>
-          <option value="confirmed">Հաստատված</option><option value="cancelled">Չեղարկված</option></select></label>
+        <label>Կարգավիճակ <select id="adminStatus"><option value="">Բոլորը</option><option value="pending">Նոր հայտ</option>
+          <option value="confirmed">Հաստատված</option><option value="preparing">Պատրաստվում է</option><option value="completed">Ավարտված</option><option value="cancelled">Չեղարկված</option></select></label>
         <label>Սկսած <input id="adminFrom" type="date"></label>
         <label>Մինչև <input id="adminUntil" type="date"></label>
         <label>Դասավորել <select id="adminSort"><option value="newest">Նորերը սկզբում</option>
@@ -55,14 +66,29 @@
       <div class="adminControls"><button type="button" id="adminPrev">Նախորդ էջը</button>
         <span id="adminPageNumber"></span><button type="button" id="adminNext">Հաջորդ էջը</button></div>
       </section>
-    </section>
-    <dialog id="adminCatalog" aria-labelledby="adminCatalogTitle">
-      <button id="closeAdminCatalog" type="button" class="close" aria-label="Փակել">×</button>
-      <h2 id="adminCatalogTitle">Կատալոգի կառավարում</h2>
+      <section id="adminDetails" class="adminPanel" aria-labelledby="adminDetailTitle">
+        <h2 id="adminDetailTitle">Հայտի մանրամասները</h2>
+        <p id="adminDetailNotice" role="status">Ընտրիր պատվերը ցանկից։</p>
+        <div id="adminDetailContent"></div>
+        <div id="adminStatusActions" class="adminControls" hidden>
+          <label for="adminOrderTransition">Կարգավիճակ</label><select id="adminOrderTransition"></select>
+          <button class="primary" id="adminSaveStatus" type="button">Պահպանել կարգավիճակը</button>
+        </div>
+      </section>
+      </div>
+      </section>
+      <section id="adminCatalog" aria-labelledby="adminCatalogTitle" hidden>
+      <h2 class="adminViewTitle" id="adminCatalogTitle">Ապրանքներ</h2>
       <p id="adminCatalogNotice" role="status"></p>
+      <div class="adminSplit">
+      <section class="adminPanel">
+        <div class="adminListHeader"><div><h2>Կատալոգ</h2><small id="adminCatalogCount"></small></div><button id="adminAddGift" type="button" class="primary">+ Ավելացնել</button></div>
+        <div class="adminFilters"><label>Որոնել ապրանքը<input id="adminGiftSearch" type="search"></label><label>Բաժին<select id="adminCategoryFilter"></select></label><label class="adminCheck"><input id="adminShowArchived" type="checkbox">Ցուցադրել հեռացվածները</label></div>
+        <div class="adminTable"><table><thead><tr><th>Ապրանք</th><th>Գին</th><th>Առկայություն</th><th>Կառավարել</th></tr></thead><tbody id="adminGiftRows"></tbody></table></div>
+      </section>
+      <section class="adminPanel"><h2 id="adminGiftHeading">Նոր ապրանք</h2>
       <form id="adminGiftForm" hidden>
-        <label for="adminGiftPick">Նվեր</label>
-        <select id="adminGiftPick"></select>
+        <input id="adminGiftPick" type="hidden">
         <label for="giftNameHy">Անունը հայերեն</label>
         <input id="giftNameHy" required maxlength="120">
         <label for="giftNameEn">Անունը անգլերեն</label>
@@ -77,17 +103,18 @@
         <select id="giftRecipient"><option value="0">Ընկեր</option><option value="1">Զուգընկեր</option><option value="2">Ընտանիք</option></select>
         <label for="giftImage">Նկարի HTTPS հղումը</label>
         <input id="giftImage" type="url" maxlength="2048">
-        <button id="saveAdminGift" type="submit" class="primary">Պահպանել</button>
+        <div id="newGiftStock"><label for="giftStock">Սկզբնական քանակ</label><input id="giftStock" type="number" min="0" max="2147483647" step="1" value="0"></div>
+        <div class="adminControls"><button id="saveAdminGift" type="submit" class="primary">Պահպանել</button><button id="adminArchiveGift" type="button" hidden>Հեռացնել կայքից</button></div>
       </form>
-    </dialog>
-    <dialog id="adminDetails" aria-labelledby="adminDetailTitle">
-      <button id="adminClose" type="button" class="close" aria-label="Փակել">×</button>
-      <h2 id="adminDetailTitle">Հայտի մանրամասները</h2>
-      <p id="adminDetailNotice" role="status"></p>
-      <div id="adminDetailContent"></div>
-      <div class="adminControls"><button class="primary" id="adminConfirm" type="button" hidden>Հաստատել</button>
-        <button id="adminCancel" type="button" hidden>Չեղարկել հայտը</button></div>
-    </dialog>
+      </section></div></section>
+      <section id="adminInventory" hidden aria-labelledby="adminInventoryTitle">
+        <h2 class="adminViewTitle" id="adminInventoryTitle">Առկայություն</h2>
+        <div class="adminSummary adminInventorySummary"><div><span>Առկա ապրանքներ</span><strong id="adminAvailableCount">—</strong></div><div><span>Քիչ մնացորդ</span><strong id="adminLowCount">—</strong></div><div><span>Առկա չէ</span><strong id="adminOutCount">—</strong></div></div>
+        <p id="adminInventoryNotice" role="status"></p>
+        <div class="adminSplit"><section class="adminPanel"><div class="adminListHeader"><div><h2>Մնացորդներ</h2><small>0 հատի դեպքում պատվիրելու կոճակն անջատվում է</small></div></div><div class="adminFilters"><label>Որոնել ապրանքը<input id="adminInventorySearch" type="search"></label><label>Բաժին<select id="adminInventoryCategory"></select></label></div><div class="adminTable"><table><thead><tr><th>Ապրանք</th><th>Քանակ</th><th>Պահպանել</th></tr></thead><tbody id="adminStockRows"></tbody></table></div></section><section class="adminPanel"><h2>Հաճախորդի տեսքը</h2><div id="adminCustomerPreview"></div></section></div>
+      </section>
+      </div>
+    </section>
   </main>
 </body>
 </html>

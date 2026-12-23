@@ -102,14 +102,37 @@ function giftArt(gift, index) {
   return '<div class="art">' + image + '</div>';
 }
 
+const unavailableText = () => ({hy:'Առկա չէ',en:'Out of stock',ru:'Нет в наличии'})[lang];
+const availableFor = (gift, quantity = 1) => Boolean(gift) && (gift[7] == null || gift[7] >= quantity);
+const catalogIndex = id => data.findIndex((gift,index) => (gift[5] ?? index) === id);
+
 function cards(){
   const selectedOccasion = $('occasion').value;
   for (const button of $('stickyOccasions').children) {
     button.setAttribute('aria-pressed', String(button.dataset.occasion === selectedOccasion));
   }
-  const root=$('cards');root.replaceChildren();data.forEach((d,i)=>{let o=+$('occasion').value,r=+$('recipient').value,b=+$('budget').value;if((only&&!fav.includes(d[5] ?? i))||(o>=0&&d[2]!==o)||(r>=0&&d[3]!==r)||(b===0&&d[1]>15000)||(b===1&&d[1]>30000)||(b===2&&d[1]<=30000)||!name(d).toLowerCase().includes($('search').value.toLowerCase()))return;let c=document.createElement('article');c.className='card';c.innerHTML=giftArt(d,i)+'<div class="cardbody"><h3>'+giftMarkup(name(d))+'</h3><p>'+price(d)+'</p><div class="actions"><button class="primary">'+tr(11)+'</button><button aria-label="Favorite">'+(fav.includes(d[5] ?? i)?'♥':'♡')+'</button></div></div>';let buttons=c.querySelectorAll('button');buttons[0].onclick=()=>detail(i);buttons[1].onclick=()=>{fav=fav.includes(d[5] ?? i)?fav.filter(x=>x!==(d[5] ?? i)):[...fav,d[5] ?? i];save('mipah-v2-favorites',fav);cards()};const add=document.createElement('button');add.type='button';add.dataset.addGift=d[5] ?? i;c.querySelector('.actions').append(add);root.append(c)});if(!root.children.length)root.textContent=tr(20);$('favorites').textContent=tr(10)+(only?' ♥':'')+' ('+fav.length+')';document.dispatchEvent(new Event('mipah:render'))}
-function detail(i){let d=data[i];$('detailBody').innerHTML=giftArt(d,i)+'<h2>'+giftMarkup(name(d))+'</h2><p>'+price(d)+'</p><p>'+occasions[lang][d[2]]+' · '+tr(24+d[3])+'</p><button class="primary">'+tr(12)+'</button>';$('detailBody').querySelector('button').onclick=()=>{$('detail').close();order(i)};$('detail').showModal()}
-function order(i){selected=i;$('orderTitle').textContent=tr(12);$('orderItem').textContent=i===null?tr(13):name(data[i])+' · '+price(data[i]);$('notice').textContent='';$('order').showModal()}
+  const root=$('cards');root.replaceChildren();
+  data.forEach((gift,index)=>{
+    const id=gift[5]??index, o=+$('occasion').value, r=+$('recipient').value, b=+$('budget').value;
+    if((only&&!fav.includes(id))||(o>=0&&gift[2]!==o)||(r>=0&&gift[3]!==r)||(b===0&&gift[1]>15000)||(b===1&&gift[1]>30000)||(b===2&&gift[1]<=30000)||!name(gift).toLowerCase().includes($('search').value.toLowerCase())) return;
+    const card=document.createElement('article');card.className='card';
+    const stock=availableFor(gift);
+    card.innerHTML=giftArt(gift,index)+'<div class="cardbody"><h3>'+giftMarkup(name(gift))+'</h3><p>'+price(gift)+'</p>'+(!stock?'<p class="stockUnavailable">'+unavailableText()+'</p>':'')+'<div class="actions"><button class="primary">'+tr(11)+'</button><button aria-label="Favorite">'+(fav.includes(id)?'♥':'♡')+'</button></div></div>';
+    const buttons=card.querySelectorAll('button');buttons[0].onclick=()=>detail(id);buttons[1].onclick=()=>{fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];save('mipah-v2-favorites',fav);cards()};
+    const add=document.createElement('button');add.type='button';add.dataset.addGift=id;add.disabled=!stock;card.querySelector('.actions').append(add);root.append(card);
+  });
+  if(!root.children.length)root.textContent=tr(20);$('favorites').textContent=tr(10)+(only?' ♥':'')+' ('+fav.length+')';document.dispatchEvent(new Event('mipah:render'));
+}
+function detail(id){
+  const index=catalogIndex(id), gift=data[index];if(!gift)return;
+  const available=availableFor(gift);
+  $('detailBody').innerHTML=giftArt(gift,index)+'<h2>'+giftMarkup(name(gift))+'</h2><p>'+price(gift)+'</p><p>'+occasions[lang][gift[2]]+' · '+tr(24+gift[3])+'</p>'+(!available?'<p class="stockUnavailable">'+unavailableText()+'</p>':'')+'<button class="primary" '+(available?'':'disabled')+'>'+ (available?tr(12):unavailableText())+'</button>';
+  $('detailBody').querySelector('button').onclick=()=>{$('detail').close();order(id)};$('detail').showModal();
+}
+function order(id){
+  const gift=id===null?null:data[catalogIndex(id)];if(id!==null&&!availableFor(gift))return;
+  selected=id;$('orderTitle').textContent=tr(12);$('orderItem').textContent=id===null?tr(13):name(gift)+' · '+price(gift);$('notice').textContent='';$('order').showModal();
+}
 const orderMessages = {
   hy: ['Չհաջողվեց գրանցել հայտը։ Փորձիր նորից։', 'Հայտը գրանցվեց։'],
   en: ['Could not register your request. Please try again.', 'Your request was registered.'],
@@ -127,7 +150,7 @@ $('orderForm').onsubmit = async event => {
   }
 
   const fields = {
-    giftId: selected === null ? null : (data[selected][5] ?? selected),
+    giftId: selected,
     name: $('customer').value.trim(),
     phone: $('phone').value.trim(),
     note: $('note').value.trim()
@@ -142,6 +165,9 @@ $('orderForm').onsubmit = async event => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...fields, id: pendingOrder.id })
     });
+    if (response.status === 409 && (await response.json()).error === 'out_of_stock') {
+      notice.textContent = unavailableText(); void refreshCatalog(); return;
+    }
     if (response.status !== 201) throw new Error('Failed to submit order');
     event.target.reset();
     pendingOrder = undefined;
@@ -154,18 +180,20 @@ $('orderForm').onsubmit = async event => {
 };
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());$('eventButton').onclick=()=>order(null);$('language').onchange=e=>{lang=e.target.value;render()};$('favorites').onclick=()=>{only=!only;cards();$('catalog').scrollIntoView()};['search','occasion','recipient','budget'].forEach(id=>$(id).oninput=cards);$('reset').onclick=()=>{only=false;$('search').value='';render()};render();
 
-if (location.protocol !== 'file:') {
-  fetch('/api/orders')
-    .then(response => response.ok ? response.json() : [])
-    .then(rows => {
-      if (!Array.isArray(rows) || !rows.length) return;
-      data.splice(0, data.length, ...rows.map(row => [
-        row.icon, row.price_amd, row.category_id, row.recipient, row.names, row.id, row.image_url
-      ]));
-      cards();
-    })
-    .catch(() => {});
+let catalogRequest;
+function refreshCatalog(){
+  if(location.protocol==='file:')return Promise.resolve();
+  if(catalogRequest)return catalogRequest;
+  catalogRequest=fetch('/api/orders',{cache:'no-store'}).then(response=>response.ok?response.json():null).then(rows=>{
+    if(!Array.isArray(rows))return;
+    data.splice(0,data.length,...rows.map(row=>[row.icon,row.price_amd,row.category_id,row.recipient,row.names,row.id,row.image_url,row.stock_quantity]));
+    cards();
+  }).catch(()=>{}).finally(()=>{catalogRequest=undefined;});
+  return catalogRequest;
 }
+void refreshCatalog();
+window.addEventListener('focus',refreshCatalog);
+window.addEventListener('storage',()=>void refreshCatalog());
 
 window.addEventListener('scroll', updateStickyOccasions, { passive:true });
 window.addEventListener('resize', updateStickyOccasions);

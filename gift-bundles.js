@@ -76,6 +76,7 @@
       const input = document.createElement('input');
       input.type = 'checkbox';
       input.checked = selected.has(id);
+      input.disabled = !availableFor(gift);
       input.onchange = () => {
         if (input.checked && selected.size >= 12) {
           input.checked = false;
@@ -87,7 +88,7 @@
         $('bundleNotice').textContent = '';
         refreshTotal();
       };
-      label.append(input, name(gift));
+      label.append(input, name(gift)+(input.disabled?' · '+unavailableText():''));
       return label;
     }));
     filterChoices();
@@ -121,6 +122,9 @@
       $('bundleNotice').textContent = tx(16);
       return;
     }
+    if ([...selected].some(id=>!availableFor(data[catalogIndex(id)],recipients.children.length))) {
+      $('bundleNotice').textContent=unavailableText();return;
+    }
     const bundle = {
       giftIds: [...selected].sort((a, b) => a - b),
       recipients: Array.from(recipients.children, row => Object.fromEntries(
@@ -139,6 +143,9 @@
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify({...request, id: pending.id})
       });
+      if (response.status===409 && (await response.json()).error==='out_of_stock') {
+        $('bundleNotice').textContent=unavailableText();void refreshCatalog();return;
+      }
       if (response.status !== 201) throw new Error('Order request failed');
       $('bundleNotice').textContent = tx(14);
       submitted = true;

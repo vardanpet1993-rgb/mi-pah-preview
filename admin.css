@@ -1,4 +1,4 @@
-.adminPage{max-width:1200px;margin:auto}
+.adminPage{max-width:1530px;margin:auto}
 .adminHeader{position:relative}
 .adminHeader #adminLogout{margin-inline-start:auto}
 .adminSite :is(button, input, select, a):focus-visible{outline:2px solid var(--shop-brand);outline-offset:3px}
@@ -14,7 +14,7 @@
 .adminTable{overflow:auto}
 .adminTable table{width:100%;border-collapse:collapse;text-align:start;white-space:nowrap}
 .adminTable th,.adminTable td{padding:.7rem;border-bottom:1px solid var(--shop-border);text-align:start}
-#adminDetails,#adminCatalog{max-height:calc(100dvh - 2rem);overflow:auto}
+#adminDetails{overflow-wrap:anywhere}
 #adminGiftForm{display:grid;gap:.5rem}
 #adminGiftForm input,#adminGiftForm select{width:100%;min-width:0}
 #adminCatalogNotice{color:var(--shop-clay)}
@@ -41,3 +41,14 @@
 .adminBadge.confirmed{background:var(--shop-surface);color:var(--shop-brand)}
 .adminBadge.cancelled{background:var(--shop-clay-surface);color:var(--shop-clay)}
 .adminPage button:disabled{opacity:.5;cursor:default}
+
+.adminWorkspace{display:grid;grid-template-columns:220px minmax(0,1fr);border:1px solid var(--shop-border);border-radius:20px;overflow:hidden;background:var(--shop-background)}
+.adminSidebar{display:flex;flex-direction:column;gap:20px;padding:20px 14px;background:var(--shop-surface);border-inline-end:1px solid var(--shop-border)}
+.adminSidebarBrand{display:flex;align-items:center;gap:9px;color:var(--shop-brand)}
+.adminSidebarBrand img{width:47px;height:47px;object-fit:contain}.adminSidebarBrand strong{display:block;font-size:20px}.adminSidebarBrand small,.adminPanel small{display:block;color:var(--shop-muted);font-size:12px;line-height:1.4}
+.adminNav{display:grid;gap:7px}.adminNav button{display:flex;justify-content:space-between;gap:7px;align-items:center;padding:12px;text-align:start;font-weight:700;background:transparent;border:1px solid transparent}.adminNav button[aria-current=page]{background:white;border-color:var(--shop-border);color:var(--shop-brand)}.adminNav button span{font-size:12px;background:var(--shop-background);border-radius:6px;padding:2px 6px}.adminStoreLink{margin-top:auto;color:var(--shop-brand);font-size:14px;font-weight:700}
+.adminViewArea{min-width:0;padding:24px}.adminViewTitle{font-size:27px;color:var(--shop-brand);margin:0 0 18px}.adminSplit{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);gap:15px;align-items:start}.adminSplit>.adminPanel{min-width:0;border-radius:14px;padding:15px}.adminSplit .adminTable table{white-space:normal;font-size:14px}.adminTable td,.adminTable th{padding:10px 8px}.adminTable td button{padding:7px 12px;font-size:13px}.adminTable .adminGiftSelect{background:transparent;border:0;padding:0;text-align:left;width:100%;color:inherit}
+.adminSummary{grid-template-columns:repeat(3,minmax(0,1fr))}.adminSummary button,.adminInventorySummary>div{background:white;border:1px solid var(--shop-border);border-radius:12px;padding:14px;min-width:0}.adminInventorySummary>div{display:grid;gap:.4rem}.adminInventorySummary strong{font-size:1.8rem}.adminBadge.preparing,.adminBadge.completed{background:var(--shop-surface);color:var(--shop-brand)}.adminBadge{white-space:nowrap}
+.adminFilters{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}.adminCheck{display:flex!important;align-items:center;gap:8px;grid-column:1/-1}.adminCheck input{width:auto}.adminGiftLabel{display:flex;align-items:center;gap:8px;min-width:0}.adminGiftLabel img,.adminGiftIcon{width:44px;height:44px;flex:none;border-radius:8px;object-fit:cover;background:var(--shop-surface)}.adminGiftIcon{display:grid;place-items:center;font-size:22px}.adminGiftLabel strong{display:block;overflow-wrap:anywhere}.adminGiftLabel small{margin-top:3px;font-size:11px}.adminGiftLabel div{min-width:0}#adminStockRows input{max-width:6.5rem;width:100%;min-width:4rem;padding:7px}#adminStockRows .adminBadge{margin-top:5px}.adminCustomerImage{width:100%;height:180px;object-fit:cover;border-radius:12px;margin:12px 0;background:var(--shop-surface);display:grid;place-items:center;font-size:68px}#adminCustomerPreview{display:grid;gap:10px}#adminCustomerPreview h3,#adminCustomerPreview p{margin:0}#adminCustomerPreview .adminBadge{justify-self:start}#adminStatusActions{display:grid;gap:8px}#adminDetailContent h3{font-size:16px;border-top:1px solid var(--shop-border);padding-top:10px}#adminDetailContent ul{padding-inline-start:20px}#adminDetailContent li{margin:6px 0}#adminArchiveGift{color:var(--shop-clay)}#newGiftStock{display:grid;gap:5px}
+@media(max-width:980px){.adminWorkspace{grid-template-columns:1fr}.adminSidebar{border-inline-end:0;border-bottom:1px solid var(--shop-border);gap:14px;padding:14px}.adminSidebarBrand{display:none}.adminNav{display:flex;flex-wrap:wrap}.adminNav button{flex:1 1 auto;justify-content:center}.adminStoreLink{display:none}.adminViewArea{padding:16px}}
+@media(max-width:680px){.adminSplit{grid-template-columns:1fr}.adminViewArea{padding:10px}.adminSummary{gap:6px}.adminSummary button,.adminInventorySummary>div{padding:8px}.adminSummary strong{font-size:1.4rem}.adminSidebar{padding:7px}.adminNav button{font-size:13px;padding:8px}.adminSplit>.adminPanel{padding:12px}.adminTable td,.adminTable th{padding:8px 5px}.adminTable td button{padding:6px;font-size:12px}}

@@ -3,10 +3,11 @@
 const byId = id => document.getElementById(id);
 const login = byId('adminLogin');
 const panel = byId('adminPanel');
-const details = byId('adminDetails');
 const notice = byId('adminNotice');
 const detailNotice = byId('adminDetailNotice');
-const statusText = { pending:'Սպասում է', confirmed:'Հաստատված է', cancelled:'Չեղարկված է' };
+const statusText = { pending:'Նոր հայտ', confirmed:'Հաստատված է', preparing:'Պատրաստվում է', completed:'Ավարտված է', cancelled:'Չեղարկված է' };
+const orderTransitions = {pending:['confirmed','cancelled'],confirmed:['preparing','completed','cancelled'],preparing:['completed','cancelled'],completed:[],cancelled:[]};
+let activeView = 'orders';
 const dateFmt = new Intl.DateTimeFormat('hy-AM', {
   year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Yerevan'
 });
@@ -43,8 +44,10 @@ function clear() {
   byId('adminExport').disabled = true;
   byId('adminRows').replaceChildren();
   byId('adminDetailContent').replaceChildren();
-  if (details.open) details.close();
-  if (catalogDialog.open) catalogDialog.close();
+  detailNotice.textContent = 'Ընտրիր պատվերը ցանկից։';
+  byId('adminStatusActions').hidden = true;
+  activeView = 'orders';
+  switchView('orders');
   catalogGifts = [];
   giftForm.reset();
   giftForm.hidden = true;
@@ -58,7 +61,10 @@ async function api(query = '', options = {}) {
     ...options, cache:'no-store',
     headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + data.session.access_token }
   });
-  if (!response.ok) throw Object.assign(new Error(), { status:response.status });
+  if (!response.ok) {
+    const error = await response.json().catch(()=>({}));
+    throw Object.assign(new Error(), {status:response.status,code:error.error});
+  }
   return response.json();
 }
 
@@ -68,6 +74,8 @@ function showError(error, area = notice) {
     login.hidden = false;
     notice.textContent = 'Այս էջը հասանելի է միայն ադմինիստրատորին։';
   } else {
+    if (error.code === 'out_of_stock') { area.textContent='Հայտը հաստատել հնարավոր չէ․ ապրանքի մնացորդը բավարար չէ։'; return; }
+    if (error.code === 'missing_items') { area.textContent='Այս հին հայտի ապրանքների տվյալները պետք է ճշտել։'; return; }
     if (error.status === 400) {
       area.textContent = 'Ստուգիր հայտի համարը և ամսաթվերի միջակայքը։';
       return;
@@ -79,9 +87,8 @@ function showError(error, area = notice) {
 }
 
 function showSummary(counts) {
-  const values = counts ? [counts.pending + counts.confirmed + counts.cancelled,
-    counts.pending, counts.confirmed, counts.cancelled] : ['—','—','—','—'];
-  ['summaryAll','summaryPending','summaryConfirmed','summaryCancelled'].forEach((id,index) => {
+  const values = counts ? [Object.values(counts).reduce((sum,value)=>sum+value,0),counts.pending,counts.confirmed,counts.pending] : ['—','—','—','—'];
+  ['summaryAll','summaryPending','summaryConfirmed','navPending'].forEach((id,index) => {
     byId(id).textContent = String(values[index]);
   });
 }
@@ -168,6 +175,7 @@ async function runLoad(refreshSummary = true) {
   busy = true;
   try { await load(refreshSummary); } catch (error) { showError(error); }
   finally { busy = false; }
+  if(!panel.hidden && activeView==='orders' && !chosen && visibleOrders.length) await openOrder(visibleOrders[0].id);
 }
 
 async function openOrder(id) {
@@ -178,22 +186,20 @@ async function openOrder(id) {
   const content = byId('adminDetailContent');
   content.replaceChildren();
   detailNotice.textContent = 'Բեռնվում է…';
-  byId('adminConfirm').hidden = true;
-  byId('adminCancel').hidden = true;
-  if (!details.open) details.showModal();
+  byId('adminStatusActions').hidden = true;
   try {
     const {order, items, contact} = await api('?id=' + encodeURIComponent(id));
-    if (epoch !== sessionEpoch || !details.open) return;
+    if (epoch !== sessionEpoch || activeView !== 'orders') return;
     chosen = order;
     content.append(element('p',order.id),element('p',statusText[order.status] + ' · ' + money(order.amount_amd)),
       element('p','Ստեղծվել է · ' + date(order.created_at)),
       element('p','Հաստատվել է · ' + date(order.confirmed_at)));
     const lines = document.createElement('ul');
     for (const item of items) lines.append(element('li',
-      (labels.get(item.gift_id) ?? '#' + item.gift_id) + ' × ' + item.quantity + ' · ' + money(item.unit_price_amd)));
+      (item.gifts?.names?.[0] ?? labels.get(item.gift_id) ?? '#' + item.gift_id) + ' × ' + item.quantity + ' · ' + money(item.unit_price_amd)));
     if (items.length) content.append(lines);
     else if (order.gift_id !== null) content.append(element('p',labels.get(order.gift_id) ?? '#' + order.gift_id));
-    else if (contact?.bundle) {
+    if (contact?.bundle) {
       content.append(element('h3','Նվերների փաթեթ'));
       const gifts = element('ul');
       for (const gift of contact.bundle.gifts) gifts.append(element('li', gift.name));
@@ -203,32 +209,37 @@ async function openOrder(id) {
         recipients.append(element('li', [person.name, person.phone, person.address].join(' · ')));
       }
       content.append(recipients);
-    } else content.append(element('p','Միջոցառման հայտ'));
+    } else if (!items.length && order.gift_id === null) content.append(element('p','Միջոցառման հայտ'));
     content.append(element('h3','Կապի տվյալներ'));
     if (contact) {
       for (const value of [contact.name,contact.phone,contact.note]) {
         if (typeof value === 'string' && value) content.append(element('p',value));
       }
     } else content.append(element('p','Կապի տվյալներն այս հայտի համար հասանելի չեն։'));
-    byId('adminConfirm').hidden = order.status !== 'pending';
-    byId('adminCancel').hidden = order.status === 'cancelled';
+    const next = orderTransitions[order.status] || [];
+    byId('adminOrderTransition').replaceChildren(catalogOption('Ընտրել նոր կարգավիճակը',''),...next.map(status=>catalogOption(statusText[status],status)));
+    byId('adminStatusActions').hidden = !next.length;
+    byId('adminSaveStatus').disabled = true;
     detailNotice.textContent = '';
   } catch (error) { showError(error,detailNotice); }
   finally { busy = false; }
 }
 
 async function change(to) {
-  if (!chosen || busy) return;
+  if (!chosen || busy || !orderTransitions[chosen.status]?.includes(to)) return;
   if (to === 'cancelled' && !window.confirm('Չեղարկե՞լ այս հայտը։')) return;
   busy = true;
+  const id = chosen.id;
+  let updated = false;
   try {
     await api('',{method:'PATCH',body:JSON.stringify({id:chosen.id,from:chosen.status,to})});
-    details.close();
     page = 0;
     await load();
+    updated = true;
     notice.textContent = 'Հայտի կարգավիճակը պահպանվեց։';
   } catch (error) { showError(error,detailNotice); }
   finally { busy = false; }
+  if(updated) { await openOrder(id); void loadCatalog(); }
 }
 
 login.onsubmit = async event => {
@@ -251,8 +262,10 @@ login.onsubmit = async event => {
     byId('adminPassword').value = '';
     byId('adminLogout').hidden = false;
     await load();
+    if(!panel.hidden) void loadCatalog();
   } catch(error) { showError(error); }
   finally { busy = false; }
+  if(!panel.hidden&&visibleOrders.length)await openOrder(visibleOrders[0].id);
 };
 
 byId('adminLogout').onclick = async () => {
@@ -276,13 +289,8 @@ for (const button of document.querySelectorAll('[data-admin-summary]')) {
 }
 byId('adminPrev').onclick = () => { if (!busy && page > 0) { page--; void runLoad(false); } };
 byId('adminNext').onclick = () => { if (!busy) { page++; void runLoad(false); } };
-byId('adminClose').onclick = () => details.close();
-details.addEventListener('close', () => {
-  chosen = undefined;
-  byId('adminDetailContent').replaceChildren();
-});
-byId('adminConfirm').onclick = () => void change('confirmed');
-byId('adminCancel').onclick = () => void change('cancelled');
+byId('adminOrderTransition').onchange = () => {byId('adminSaveStatus').disabled=!byId('adminOrderTransition').value;};
+byId('adminSaveStatus').onclick = () => void change(byId('adminOrderTransition').value);
 
 async function start() {
   try {
@@ -303,16 +311,19 @@ async function start() {
     if (data.session) {
       byId('adminLogout').hidden = false;
       await runLoad();
+      if(!panel.hidden) void loadCatalog();
     }
   } catch(error) { showError(error); }
 }
-const catalogDialog = byId('adminCatalog');
 const catalogNotice = byId('adminCatalogNotice');
+const inventoryNotice = byId('adminInventoryNotice');
 const giftForm = byId('adminGiftForm');
 const giftPicker = byId('adminGiftPick');
 const giftNameFields = ['giftNameHy', 'giftNameEn', 'giftNameRu'].map(byId);
 let catalogGifts = [];
+let catalogOccasions = [];
 let catalogBusy = false;
+let stockPreviewId;
 
 function catalogOption(label, value) {
   const option = element('option', label);
@@ -320,45 +331,154 @@ function catalogOption(label, value) {
   return option;
 }
 
-function selectGift() {
-  const gift = giftPicker.value === '' ? undefined : catalogGifts.find(item => item.id === Number(giftPicker.value));
+function selectGift(id = '') {
+  const gift = catalogGifts.find(item => item.id === id);
+  giftPicker.value = gift?.id ?? '';
+  byId('adminGiftHeading').textContent = gift ? 'Խմբագրել ապրանքը' : 'Նոր ապրանք';
   giftNameFields.forEach((field, index) => { field.value = gift?.names[index] ?? ''; });
   byId('giftPrice').value = gift?.price_amd ?? '';
   byId('giftOccasion').value = gift?.category_id ?? '';
   byId('giftRecipient').value = gift?.recipient ?? 0;
   byId('giftImage').value = gift?.image_url ?? '';
+  byId('newGiftStock').hidden = Boolean(gift);
+  byId('giftStock').value = '0';
+  byId('adminArchiveGift').hidden = !gift;
+  byId('adminArchiveGift').textContent = gift?.archived ? 'Վերականգնել' : 'Հեռացնել կայքից';
+  giftForm.hidden = false;
 }
 
-function renderGiftPicker(id = '') {
-  giftPicker.replaceChildren(catalogOption('Ավելացնել նոր նվեր', ''),
-    ...catalogGifts.map(gift => catalogOption(gift.names[0], gift.id)));
-  giftPicker.value = id;
-  selectGift();
+function switchView(view) {
+  activeView = view;
+  byId('adminOrdersView').hidden = view !== 'orders';
+  byId('adminCatalog').hidden = view !== 'catalog';
+  byId('adminInventory').hidden = view !== 'inventory';
+  for (const button of document.querySelectorAll('[data-admin-view]')) {
+    if(button.dataset.adminView===view)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  }
 }
 
-byId('openAdminCatalog').onclick = async () => {
+function stockLabel(gift) {
+  if (gift.archived) return ['Հեռացված','cancelled'];
+  if (gift.stock_quantity === 0) return ['Առկա չէ','cancelled'];
+  if (gift.stock_quantity == null) return ['Չսահմանված','pending'];
+  if (gift.stock_quantity <= 3) return ['Քիչ է','pending'];
+  return ['Առկա է','confirmed'];
+}
+
+function stockBadge(gift) {
+  const [label,style]=stockLabel(gift);const badge=element('span',label);badge.className='adminBadge '+style;return badge;
+}
+
+function occasionName(id) {return catalogOccasions.find(item=>item.id===id)?.names[0]??'#'+id;}
+function imageFor(gift) {
+  if(gift.image_url?.startsWith('https://') && !(gift.id===70 && gift.image_url.includes('deploy-preview-12--mi-pah.netlify.app/assets/festive-socks.jpg')))return gift.image_url;
+  return gift.id>=0&&gift.id<71 ? 'assets/gifts/'+String(gift.id+1).padStart(2,'0')+'.jpg' : '';
+}
+
+function giftLabel(gift) {
+  const box=document.createElement('div');box.className='adminGiftLabel';
+  const url=imageFor(gift);const image=url?document.createElement('img'):element('span',gift.icon||'🎁');
+  if(url){image.src=url;image.alt='';image.loading='lazy';}else image.className='adminGiftIcon';
+  const text=document.createElement('div');text.append(element('strong',gift.names[0]),element('small',occasionName(gift.category_id)));box.append(image,text);return box;
+}
+
+function filteredGifts(view) {
+  const search=byId(view==='catalog'?'adminGiftSearch':'adminInventorySearch').value.toLowerCase().trim();
+  const category=byId(view==='catalog'?'adminCategoryFilter':'adminInventoryCategory').value;
+  return catalogGifts.filter(gift=>(!gift.archived||view==='catalog'&&byId('adminShowArchived').checked)
+    && (!category||String(gift.category_id)===category) && gift.names.some(name=>name.toLowerCase().includes(search)));
+}
+
+function renderCatalogRows() {
+  const rows=filteredGifts('catalog').map(gift=>{
+    const row=document.createElement('tr');const name=document.createElement('td');name.append(giftLabel(gift));
+    const status=document.createElement('td');status.append(stockBadge(gift));
+    const action=document.createElement('td');const edit=element('button','Խմբագրել');edit.type='button';edit.onclick=()=>selectGift(gift.id);action.append(edit);
+    row.append(name,element('td',money(gift.price_amd)),status,action);return row;
+  });
+  byId('adminGiftRows').replaceChildren(...rows);
+  byId('adminCatalogCount').textContent=catalogGifts.filter(gift=>!gift.archived).length+' ակտիվ ապրանք';
+}
+
+function showCustomerPreview(id) {
+  const gift=catalogGifts.find(item=>item.id===id&&!item.archived);const root=byId('adminCustomerPreview');root.replaceChildren();
+  if(!gift){root.append(element('p','Ընտրիր ապրանքը։'));return;}
+  stockPreviewId=id;const url=imageFor(gift);const visual=url?document.createElement('img'):element('div',gift.icon||'🎁');
+  visual.className='adminCustomerImage';if(url){visual.src=url;visual.alt=gift.names[0];}
+  const order=element('button',gift.stock_quantity===0?'Առկա չէ':'Պատվիրել');order.className='primary';order.type='button';order.disabled=gift.stock_quantity===0;
+  const hint=element('p',gift.stock_quantity===0?'Այս ապրանքը ժամանակավորապես առկա չէ։':'Հաճախորդը կարող է պատվիրել այս ապրանքը։');
+  if(gift.stock_quantity===0)hint.className='stockUnavailable';
+  root.append(visual,element('h3',gift.names[0]),element('p',money(gift.price_amd)),stockBadge(gift),hint,order);
+  order.onclick=()=>{inventoryNotice.textContent='Ապրանքը հասանելի է պատվիրելու համար։';};
+}
+
+function renderInventoryRows() {
+  const active=catalogGifts.filter(gift=>!gift.archived);
+  const out=active.filter(gift=>gift.stock_quantity===0).length;
+  byId('navOutOfStock').textContent=String(out);byId('adminOutCount').textContent=String(out);
+  byId('adminAvailableCount').textContent=String(active.length-out);byId('adminLowCount').textContent=String(active.filter(gift=>gift.stock_quantity>0&&gift.stock_quantity<=3).length);
+  const rows=filteredGifts('inventory').map(gift=>{
+    const row=document.createElement('tr'); const title=document.createElement('td');const select=element('button','');select.type='button';select.className='adminGiftSelect';select.append(giftLabel(gift));select.onclick=()=>showCustomerPreview(gift.id);title.append(select,stockBadge(gift));
+    const quantity=document.createElement('td'), input=document.createElement('input');input.type='number';input.min='0';input.max='2147483647';input.step='1';input.placeholder='Չսահմանված';input.value=gift.stock_quantity??'';input.setAttribute('aria-label',gift.names[0]+' քանակ');quantity.append(input);
+    const action=document.createElement('td'), save=element('button','Պահպանել');save.type='button';save.onclick=()=>{
+      if(!input.checkValidity())return;
+      const value=input.value===''?null:input.valueAsNumber;
+      void updateInventory(gift,{stock_quantity:value,expected_stock:gift.stock_quantity??null},inventoryNotice);
+    };action.append(save);row.append(title,quantity,action);return row;
+  });
+  byId('adminStockRows').replaceChildren(...rows);
+  const chosen=active.find(gift=>gift.id===stockPreviewId)??active.find(gift=>gift.stock_quantity===0)??active[0];showCustomerPreview(chosen?.id);
+}
+
+function renderCatalog() {renderCatalogRows();renderInventoryRows();}
+
+async function loadCatalog() {
   if (catalogBusy) return;
   const epoch = sessionEpoch;
   catalogBusy = true;
-  catalogNotice.textContent = 'Բեռնվում է…';
-  giftForm.hidden = true;
-  catalogDialog.showModal();
   try {
     const { gifts, occasions } = await api('?view=catalog');
-    if (epoch !== sessionEpoch || !catalogDialog.open) return;
+    if (epoch !== sessionEpoch) return;
     catalogGifts = gifts;
+    catalogOccasions = occasions;
+    for(const gift of gifts)labels.set(gift.id,gift.names[0]);
     byId('giftOccasion').replaceChildren(catalogOption('Ընտրել առիթը', ''),
       ...occasions.map(occasion => catalogOption(occasion.names[0], occasion.id)));
-    renderGiftPicker();
-    giftForm.hidden = false;
-    catalogNotice.textContent = '';
+    for(const id of ['adminCategoryFilter','adminInventoryCategory']){
+      const field=byId(id), value=field.value;field.replaceChildren(catalogOption('Բոլոր բաժինները',''),...occasions.map(item=>catalogOption(item.names[0],item.id)));field.value=value;
+    }
+    selectGift(giftPicker.value===''?undefined:Number(giftPicker.value));renderCatalog();
   } catch (error) {
     if (error.status === 401 || error.status === 403) showError(error);
-    else catalogNotice.textContent = 'Չհաջողվեց բեռնել կատալոգը։';
+    else (activeView==='inventory'?inventoryNotice:catalogNotice).textContent = 'Չհաջողվեց բեռնել կատալոգը։';
   } finally { catalogBusy = false; }
+}
+
+for(const button of document.querySelectorAll('[data-admin-view]'))button.onclick=()=>{
+  switchView(button.dataset.adminView);if(activeView==='orders')void runLoad();else void loadCatalog();
 };
-byId('closeAdminCatalog').onclick = () => catalogDialog.close();
-giftPicker.onchange = () => { catalogNotice.textContent = ''; selectGift(); };
+byId('adminAddGift').onclick=()=>{catalogNotice.textContent='';selectGift();};
+byId('adminGiftSearch').oninput=renderCatalogRows;byId('adminCategoryFilter').onchange=renderCatalogRows;byId('adminShowArchived').onchange=renderCatalogRows;
+byId('adminInventorySearch').oninput=renderInventoryRows;byId('adminInventoryCategory').onchange=renderInventoryRows;
+
+async function updateInventory(gift,changes,area) {
+  if(catalogBusy)return;catalogBusy=true;const epoch=sessionEpoch;
+  try{
+    const response=await api('?view=inventory',{method:'PATCH',body:JSON.stringify({id:gift.id,...changes})});
+    if(epoch!==sessionEpoch)return;
+    catalogGifts=catalogGifts.map(item=>item.id===response.gift.id?response.gift:item);
+    stockPreviewId=response.gift.id;renderCatalog();
+    if(activeView==='catalog')selectGift(response.gift.id);
+    area.textContent=changes.archived===true?'Ապրանքը հեռացվեց կայքից։':changes.archived===false?'Ապրանքը վերականգնվեց։':'Մնացորդը պահպանվեց։';
+  }catch(error){showError(error,area);if(error.code==='stale'){catalogBusy=false;await loadCatalog();}}
+  finally{catalogBusy=false;}
+}
+
+byId('adminArchiveGift').onclick=()=>{
+  const gift=catalogGifts.find(item=>item.id===Number(giftPicker.value));if(!gift)return;
+  if(!gift.archived&&!window.confirm('Հեռացնե՞լ ապրանքը ցուցափեղկից։'))return;
+  void updateInventory(gift,{archived:!gift.archived},catalogNotice);
+};
 
 giftForm.onsubmit = async event => {
   event.preventDefault();
@@ -373,17 +493,18 @@ giftForm.onsubmit = async event => {
     image_url: byId('giftImage').value.trim()
   };
   if (editing) payload.id = Number(giftPicker.value);
+  else payload.stock_quantity=byId('giftStock').value===''?null:byId('giftStock').valueAsNumber;
   catalogBusy = true;
   giftPicker.disabled = true;
   byId('saveAdminGift').disabled = true;
   catalogNotice.textContent = '';
   try {
     const {gift} = await api('?view=catalog', {method: editing ? 'PATCH' : 'POST', body: JSON.stringify(payload)});
-    if (epoch !== sessionEpoch || !catalogDialog.open) return;
+    if (epoch !== sessionEpoch) return;
     if (editing) catalogGifts = catalogGifts.map(item => item.id === gift.id ? gift : item);
     else catalogGifts.push(gift);
     labels.set(gift.id, gift.names[0]);
-    renderGiftPicker(gift.id);
+    selectGift(gift.id);renderCatalog();
     catalogNotice.textContent = 'Նվերը պահպանվել է։';
   } catch (error) {
     if (error.status === 401 || error.status === 403) showError(error);

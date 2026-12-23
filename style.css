@@ -346,3 +346,5 @@ html:lang(hy) :is(h1, h2, h3, .brand strong) {
   height: 100%;
   object-fit: contain;
 }
+.stockUnavailable{color:#9a4837;font-weight:700}
+.actions button:disabled,#detailBody button:disabled{opacity:.6;cursor:not-allowed}
